@@ -7,81 +7,41 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DartVision Pro" />
   <meta name="theme-color" content="#090d16" />
-  <title>DartVision Pro — Auto Scorer</title>
-  <link id="pwa-manifest" rel="manifest" />
+  <title>DartVision Pro</title>
   <style>
     :root {
-      --bg: #090d16; --panel: rgba(17, 24, 39, 0.86); --border: rgba(255, 255, 255, 0.12);
+      --bg: #090d16; --panel: #111827; --border: rgba(255,255,255,0.14);
       --emerald: #10b981; --amber: #f59e0b; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text);
-      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
-      overflow-x: hidden; user-select: none;
-    }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px; background: rgba(9, 13, 22, 0.92);
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); user-select: none; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #060911; border-bottom: 1px solid var(--border); }
     .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); }
     .nav-tabs { display: flex; gap: 6px; padding: 8px 12px; background: #0d1320; overflow-x: auto; }
-    .tab-btn {
-      background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-    }
+    .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
     .tab-btn.active { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
-    .view { display: none; padding: 12px; max-width: 680px; margin: 0 auto; }
+    .view { display: none; padding: 12px; max-width: 640px; margin: 0 auto; }
     .view.active { display: block; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 12px; backdrop-filter: blur(12px);
-    }
-    .stage {
-      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #03060c;
-      border-radius: 16px; overflow: hidden; border: 1px solid var(--border); touch-action: none;
-    }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .stage { position: relative; width: 100%; aspect-ratio: 1/1; background: #03060c; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
     video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #overlaySvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; }
-    .corner-handle {
-      position: absolute; width: 28px; height: 28px; border-radius: 50%;
-      background: rgba(245, 158, 11, 0.9); border: 2px solid #fff;
-      transform: translate(-50%, -50%); z-index: 10; display: none; cursor: grab;
-    }
+    .corner-handle { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; transform: translate(-50%,-50%); z-index: 10; display: none; }
     .calibrating .corner-handle { display: block; }
-    .checkout-banner {
-      background: linear-gradient(90deg, rgba(16,185,129,0.2), rgba(245,158,11,0.2));
-      border: 1px solid var(--emerald); border-radius: 12px; padding: 8px 12px;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-      font-weight: 700; font-size: 0.9rem;
-    }
+    .checkout-banner { background: rgba(16,185,129,0.18); border: 1px solid var(--emerald); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; }
     .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .player-box {
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; position: relative;
-    }
-    .player-box.active { border-color: var(--emerald); background: rgba(16,185,129,0.1); }
-    .p-score { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .player-box { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .player-box.active { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
+    .p-score { font-size: 2rem; font-weight: 800; }
     .p-meta { font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
     .visit-pills { display: flex; gap: 6px; margin: 8px 0; }
-    .pill {
-      flex: 1; text-align: center; padding: 8px; border-radius: 10px;
-      background: rgba(255,255,255,0.06); font-weight: 700; font-size: 0.9rem;
-    }
+    .pill { flex: 1; text-align: center; padding: 8px; border-radius: 10px; background: rgba(255,255,255,0.06); font-weight: 700; }
     .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    button.btn {
-      background: #1e293b; color: var(--text); border: 1px solid var(--border);
-      padding: 11px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; flex: 1; cursor: pointer;
-    }
+    button.btn { background: #1e293b; color: var(--text); border: 1px solid var(--border); padding: 11px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; flex: 1; }
     button.btn.primary { background: var(--emerald); color: #03150e; border: none; }
     button.btn.warn { background: rgba(239,68,68,0.2); border-color: var(--red); color: #fca5a5; }
-    select, input[type="range"] {
-      width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
-      padding: 9px; border-radius: 10px; margin-top: 4px; font-size: 0.9rem;
-    }
+    select, input[type="range"] { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 9px; border-radius: 10px; margin-top: 4px; }
     label { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 10px; }
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .stat-tile { background: rgba(255,255,255,0.04); padding: 10px; border-radius: 12px; }
@@ -92,86 +52,77 @@
 <body>
   <header>
     <div class="brand"><span class="dot"></span> DartVision Pro</div>
-    <button class="btn" style="flex:0; padding:6px 10px;" id="voiceToggle">🔊 Voice: ON</button>
+    <button class="btn" style="flex:0;padding:6px 10px;" id="voiceToggle">🔊 Voice: ON</button>
   </header>
 
   <nav class="nav-tabs">
-    <button class="tab-btn active" data-tab="play">Play & Cam</button>
-    <button class="tab-btn" data-tab="setup">Match & Bots</button>
+    <button class="tab-btn active" data-tab="play">Play &amp; Cam</button>
+    <button class="tab-btn" data-tab="setup">Match &amp; Bots</button>
     <button class="tab-btn" data-tab="practice">Practice Drills</button>
-    <button class="tab-btn" data-tab="stats">Stats & Export</button>
+    <button class="tab-btn" data-tab="stats">Stats &amp; Export</button>
   </nav>
 
-  <section id="tab-play" class="view active">
+  <div id="tab-play" class="view active">
     <div id="checkoutBanner" class="checkout-banner" style="display:none;">
-      <span>🎯 Checkout Route</span>
-      <span id="checkoutText">T20 • T20 • Bull</span>
+      <span>🎯 Checkout</span>
+      <span id="checkoutText">-</span>
     </div>
     <div class="scoreboard" id="scoreboard"></div>
     <div class="visit-pills">
       <div class="pill" id="d1">-</div>
       <div class="pill" id="d2">-</div>
       <div class="pill" id="d3">-</div>
-      <div class="pill" style="background:rgba(16,185,129,0.18); color:var(--emerald);" id="visitTotal">0</div>
+      <div class="pill" style="background:rgba(16,185,129,0.18);color:var(--emerald);" id="visitTotal">0</div>
     </div>
     <div class="stage" id="boardStage">
       <video id="camVideo" autoplay playsinline muted></video>
       <canvas id="procCanvas" style="display:none;"></canvas>
       <svg id="overlaySvg" viewBox="0 0 400 400"></svg>
-      <div class="corner-handle" data-idx="0" style="left:15%;top:15%;"></div>
-      <div class="corner-handle" data-idx="1" style="left:85%;top:15%;"></div>
-      <div class="corner-handle" data-idx="2" style="left:85%;top:85%;"></div>
-      <div class="corner-handle" data-idx="3" style="left:15%;top:85%;"></div>
+      <div class="corner-handle" style="left:15%;top:15%;"></div>
+      <div class="corner-handle" style="left:85%;top:15%;"></div>
+      <div class="corner-handle" style="left:85%;top:85%;"></div>
+      <div class="corner-handle" style="left:15%;top:85%;"></div>
     </div>
     <div class="controls-row">
       <button class="btn primary" id="camBtn">📷 Start Camera</button>
-      <button class="btn" id="calBtn">📐 Calibrate Corners</button>
+      <button class="btn" id="calBtn">📐 Calibrate</button>
       <button class="btn" id="missBtn">Miss (0)</button>
       <button class="btn warn" id="undoBtn">Undo</button>
     </div>
     <div class="card" style="margin-top:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:0.85rem;">Camera Presets & Sensitivity</strong>
-        <button class="btn" style="flex:0; padding:4px 10px; font-size:0.75rem;" id="savePresetBtn">+ Save Preset</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.85rem;">Camera Presets &amp; Sensitivity</strong>
+        <button class="btn" style="flex:0;padding:4px 10px;font-size:0.75rem;" id="savePresetBtn">+ Save</button>
       </div>
       <select id="presetSelect"></select>
-      <label>Motion Detection Sensitivity: <span id="sensVal">28</span></label>
+      <label>Sensitivity: <span id="sensVal">28</span></label>
       <input type="range" id="sensSlider" min="10" max="70" value="28" />
       <label>Digital Zoom: <span id="zoomVal">1.0x</span></label>
       <input type="range" id="zoomSlider" min="1" max="2.5" step="0.1" value="1" />
     </div>
-  </section>
+  </div>
 
-  <section id="tab-setup" class="view">
+  <div id="tab-setup" class="view">
     <div class="card">
-      <strong>Game Mode & Format</strong>
+      <strong>Game Mode &amp; Format</strong>
       <label>Mode</label>
       <select id="modeSelect">
         <option value="501">501 (Double Out)</option>
         <option value="301">301 (Double Out)</option>
         <option value="701">701 (Double Out)</option>
-        <option value="cricket">Cricket</option>
-        <option value="clock">Around the Clock</option>
-        <option value="killer">Killer</option>
       </select>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div>
-          <label>Format Type</label>
-          <select id="formatType">
-            <option value="legs">First to Legs</option>
-            <option value="sets">First to Sets (3 Legs/Set)</option>
-          </select>
-        </div>
-        <div>
-          <label>Target Legs / Sets</label>
-          <select id="formatTarget">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3" selected>3</option>
-            <option value="5">5</option>
-          </select>
-        </div>
-      </div>
+      <label>Format</label>
+      <select id="formatType">
+        <option value="legs">First to Legs</option>
+        <option value="sets">First to Sets (3 Legs/Set)</option>
+      </select>
+      <label>Target Legs / Sets</label>
+      <select id="formatTarget">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+        <option value="5">5</option>
+      </select>
       <label>Opponent</label>
       <select id="opponentSelect">
         <option value="bot-35">DartBot Lvl 1 (~35 Avg)</option>
@@ -183,10 +134,33 @@
         <option value="3p">3 Players (Local)</option>
         <option value="4p">4 Players (Local)</option>
       </select>
-      <button class="btn primary" style="width:100%; margin-top:14px;" id="startMatchBtn">Start New Match</button>
+      <button class="btn primary" style="width:100%;margin-top:14px;" id="startMatchBtn">Start New Match</button>
     </div>
-  </section>
+  </div>
 
-  <section id="tab-practice" class="view">
+  <div id="tab-practice" class="view">
     <div class="card">
-      <strong>Custom Practice Routines</strong>
+      <strong>Practice Drills</strong>
+      <div class="controls-row">
+        <button class="btn" id="drillBobs">Bob's 27</button>
+        <button class="btn" id="drillCatch">Catch 40</button>
+      </div>
+      <div class="controls-row">
+        <button class="btn" id="drillJdc">JDC Challenge</button>
+        <button class="btn" id="drill121">121 Ladder</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-stats" class="view">
+    <div class="card">
+      <strong>Live Match Statistics</strong>
+      <div class="stat-grid" style="margin-top:10px;">
+        <div class="stat-tile"><div style="font-size:0.75rem;color:var(--muted);">3-Dart Avg</div><div class="stat-val" id="statAvg">0.0</div></div>
+        <div class="stat-tile"><div style="font-size:0.75rem;color:var(--muted);">Highest Visit</div><div class="stat-val" id="statHigh">0</div></div>
+        <div class="stat-tile"><div style="font-size:0.75rem;color:var(--muted);">100+ / 140+ / 180</div><div class="stat-val" id="statTons">0 / 0 / 0</div></div>
+        <div class="stat-tile"><div style="font-size:0.75rem;color:var(--muted);">Best Checkout</div><div class="stat-val" id="statBestOut">-</div></div>
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:12px;" id="copySummaryBtn">📋 Copy Match Card</button>
+    </div>
+    <div class="card">
