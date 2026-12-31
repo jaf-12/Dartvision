@@ -4,44 +4,150 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DartVision Pro">
   <meta name="theme-color" content="#090d16">
-  <title>DartVision Pro</title>
+  <title>DartVision Pro — Auto Scorer</title>
   <style>
-    :root { --bg:#090d16; --panel:#111827; --border:rgba(255,255,255,0.14); --emerald:#10b981; --amber:#f59e0b; --red:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); user-select:none; }
-    header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#060911; border-bottom:1px solid var(--border); }
-    .brand { font-weight:800; font-size:1.1rem; display:flex; align-items:center; gap:8px; }
-    .dot { width:10px; height:10px; border-radius:50%; background:var(--emerald); }
-    .nav-tabs { display:flex; gap:6px; padding:8px 12px; background:#0d1320; overflow-x:auto; }
-    .tab-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:8px 14px; border-radius:999px; font-size:0.82rem; font-weight:600; white-space:nowrap; }
-    .tab-btn.active { background:var(--emerald); color:#04130d; border-color:var(--emerald); }
-    .view { display:none; padding:12px; max-width:640px; margin:0 auto; }
-    .view.active { display:block; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:12px; }
-    .stage { position:relative; width:100%; aspect-ratio:1/1; background:#03060c; border-radius:16px; overflow:hidden; border:1px solid var(--border); }
-    video, canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-    #overlaySvg { position:absolute; inset:0; width:100%; height:100%; z-index:4; }
-    .corner-handle { position:absolute; width:26px; height:26px; border-radius:50%; background:var(--amber); border:2px solid #fff; transform:translate(-50%,-50%); z-index:10; display:none; }
-    .calibrating .corner-handle { display:block; }
-    .checkout-banner { background:rgba(16,185,129,0.18); border:1px solid var(--emerald); border-radius:12px; padding:8px 12px; margin-bottom:10px; display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem; }
-    .scoreboard { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; margin-bottom:10px; }
-    .player-box { background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:12px; padding:10px; }
-    .player-box.active { border-color:var(--emerald); background:rgba(16,185,129,0.12); }
-    .p-score { font-size:2rem; font-weight:800; }
-    .p-meta { font-size:0.75rem; color:var(--muted); display:flex; justify-content:space-between; margin-top:4px; }
-    .visit-pills { display:flex; gap:6px; margin:8px 0; }
-    .pill { flex:1; text-align:center; padding:8px; border-radius:10px; background:rgba(255,255,255,0.06); font-weight:700; }
-    .controls-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-    button.btn { background:#1e293b; color:var(--text); border:1px solid var(--border); padding:11px 14px; border-radius:10px; font-weight:600; font-size:0.85rem; flex:1; }
-    button.btn.primary { background:var(--emerald); color:#03150e; border:none; }
-    button.btn.warn { background:rgba(239,68,68,0.2); border-color:var(--red); color:#fca5a5; }
-    select, input[type="range"] { width:100%; background:#0f172a; color:var(--text); border:1px solid var(--border); padding:9px; border-radius:10px; margin-top:4px; }
-    label { font-size:0.78rem; color:var(--muted); display:block; margin-top:10px; }
-    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .stat-tile { background:rgba(255,255,255,0.04); padding:10px; border-radius:12px; }
-    .stat-val { font-size:1.35rem; font-weight:800; color:var(--emerald); }
-    .log-item { font-size:0.82rem; padding:6px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --border: rgba(255, 255, 255, 0.14);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      user-select: none;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #060911;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .nav-tabs { display: flex; gap: 6px; padding: 8px 12px; background: #0d1320; overflow-x: auto; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
+    .view { display: none; padding: 12px; max-width: 640px; margin: 0 auto; }
+    .view.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #03060c;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+    video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #overlaySvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; }
+    .corner-handle {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.9);
+      border: 2px solid #fff;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      display: none;
+      cursor: grab;
+    }
+    .calibrating .corner-handle { display: block; }
+    .checkout-banner {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid var(--emerald);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .player-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .player-box.active { border-color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
+    .p-score { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .p-meta { font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
+    .visit-pills { display: flex; gap: 6px; margin: 8px 0; }
+    .pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button.btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      flex: 1;
+      cursor: pointer;
+    }
+    button.btn.primary { background: var(--emerald); color: #03150e; border: none; }
+    button.btn.warn { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #fca5a5; }
+    select, input[type="range"] {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px;
+      border-radius: 10px;
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+    label { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 10px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-tile { background: rgba(255, 255, 255, 0.04); padding: 10px; border-radius: 12px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--emerald); }
+    .log-item { font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
   </style>
 </head>
 <body>
@@ -59,38 +165,43 @@
 
   <div id="tab-play" class="view active">
     <div id="checkoutBanner" class="checkout-banner" style="display:none;">
-      <span>🎯 Checkout</span>
+      <span>🎯 Checkout Route</span>
       <span id="checkoutText">-</span>
     </div>
+
     <div class="scoreboard" id="scoreboard"></div>
+
     <div class="visit-pills">
       <div class="pill" id="d1">-</div>
       <div class="pill" id="d2">-</div>
       <div class="pill" id="d3">-</div>
       <div class="pill" style="background:rgba(16,185,129,0.18);color:var(--emerald);" id="visitTotal">0</div>
     </div>
+
     <div class="stage" id="boardStage">
       <video id="camVideo" autoplay playsinline muted></video>
       <canvas id="procCanvas" style="display:none;"></canvas>
       <svg id="overlaySvg" viewBox="0 0 400 400"></svg>
-      <div class="corner-handle" style="left:15%;top:15%;"></div>
-      <div class="corner-handle" style="left:85%;top:15%;"></div>
-      <div class="corner-handle" style="left:85%;top:85%;"></div>
-      <div class="corner-handle" style="left:15%;top:85%;"></div>
+      <div class="corner-handle" data-idx="0" style="left:15%;top:15%;"></div>
+      <div class="corner-handle" data-idx="1" style="left:85%;top:15%;"></div>
+      <div class="corner-handle" data-idx="2" style="left:85%;top:85%;"></div>
+      <div class="corner-handle" data-idx="3" style="left:15%;top:85%;"></div>
     </div>
+
     <div class="controls-row">
       <button class="btn primary" id="camBtn">📷 Start Camera</button>
       <button class="btn" id="calBtn">📐 Calibrate</button>
       <button class="btn" id="missBtn">Miss (0)</button>
       <button class="btn warn" id="undoBtn">Undo</button>
     </div>
+
     <div class="card" style="margin-top:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:0.85rem;">Camera Presets &amp; Sensitivity</strong>
         <button class="btn" style="flex:0;padding:4px 10px;font-size:0.75rem;" id="savePresetBtn">+ Save</button>
       </div>
       <select id="presetSelect"></select>
-      <label>Sensitivity: <span id="sensVal">28</span></label>
+      <label>Motion Sensitivity: <span id="sensVal">28</span></label>
       <input type="range" id="sensSlider" min="10" max="70" value="28">
       <label>Digital Zoom: <span id="zoomVal">1.0x</span></label>
       <input type="range" id="zoomSlider" min="1" max="2.5" step="0.1" value="1">
@@ -135,7 +246,8 @@
 
   <div id="tab-practice" class="view">
     <div class="card">
-      <strong>Practice Drills</strong>
+      <strong>Custom Practice Drills</strong>
+      <p style="font-size:0.82rem;color:var(--muted);">Tap any drill to launch its target tracker on the board.</p>
       <div class="controls-row">
         <button class="btn" id="drillBobs">Bob's 27</button>
         <button class="btn" id="drillCatch">Catch 40</button>
@@ -156,7 +268,7 @@
         <div class="stat-tile"><div style="font-size:0.75rem;color:var(--muted);">100+ / 140+ / 180</div><div class="stat-val" id="statTons">0 / 0 / 0</div></div>
         <div class="stat-tile"><div style="font-size:0.75rem;color:var(--muted);">Best Checkout</div><div class="stat-val" id="statBestOut">-</div></div>
       </div>
-      <button class="btn primary" style="width:100%;margin-top:12px;" id="copySummaryBtn">📋 Copy Match Card</button>
+      <button class="btn primary" style="width:100%;margin-top:12px;" id="copySummaryBtn">📋 Copy Shareable Match Card</button>
     </div>
     <div class="card">
       <strong>High Scores &amp; Out Shots</strong>
@@ -165,6 +277,389 @@
   </div>
 
   <script>
-    var SECTORS = new Array(20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5);
-    var CHECKOUTS = {
-      170:"T20 • T20 • Bull", 167:"T20 • T19 • Bull", 164:"T20 • T18 • Bull", 161:"T20 • T17 • Bull",
+    if ("wakeLock" in navigator) {
+      navigator.wakeLock.request("screen").catch(function() {});
+    }
+
+    const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+    const CHECKOUTS = {
+      170: "T20 • T20 • Bull", 167: "T20 • T19 • Bull", 164: "T20 • T18 • Bull", 161: "T20 • T17 • Bull",
+      160: "T20 • T20 • D20", 158: "T20 • T20 • D19", 157: "T20 • T19 • D20", 156: "T20 • T20 • D18",
+      154: "T20 • T18 • D20", 152: "T20 • T20 • D16", 150: "T20 • T18 • D18", 148: "T20 • T16 • D20",
+      144: "T20 • T20 • D12", 141: "T20 • T19 • D12", 140: "T20 • T20 • D10", 136: "T20 • T20 • D8",
+      132: "Bull • Bull • D16", 130: "T20 • T20 • D5", 121: "T20 • T11 • D14", 120: "T20 • 20 • D20",
+      110: "T20 • 10 • D20", 107: "T19 • 10 • D20", 104: "T18 • 10 • D20", 101: "T20 • 1 • D20",
+      100: "T20 • D20", 96: "T20 • D18", 92: "T20 • D16", 90: "T20 • D15", 88: "T20 • D14",
+      85: "T15 • D20", 84: "T20 • D12", 82: "Bull • D16", 81: "T19 • D12", 80: "T20 • D10",
+      76: "T20 • D8", 72: "T16 • D12", 70: "T10 • D20", 68: "T20 • D4", 65: "25 • D20",
+      64: "T16 • D8", 61: "25 • D18", 60: "20 • D20", 56: "16 • D20", 52: "12 • D20",
+      50: "Bull", 48: "16 • D16", 44: "12 • D16", 40: "D20", 38: "D19", 36: "D18", 34: "D17",
+      32: "D16", 30: "D15", 28: "D14", 26: "D13", 24: "D12", 22: "D11", 20: "D10",
+      18: "D9", 16: "D8", 14: "D7", 12: "D6", 10: "D5", 8: "D4", 6: "D3", 4: "D2", 2: "D1"
+    };
+
+    let voiceOn = true;
+    let calibrating = false;
+    let activeDrill = null;
+
+    let state = {
+      mode: "501",
+      formatType: "legs",
+      target: 3,
+      turnIdx: 0,
+      players: [
+        { name: "You", isBot: false, score: 501, startTurnScore: 501, legs: 0, sets: 0, darts: 0, points: 0, high: 0, t100: 0, t140: 0, t180: 0, bestOut: 0 },
+        { name: "DartBot (50)", isBot: true, botAvg: 50, score: 501, startTurnScore: 501, legs: 0, sets: 0, darts: 0, points: 0, high: 0, t100: 0, t140: 0, t180: 0, bestOut: 0 }
+      ],
+      visit: [],
+      history: [],
+      milestones: []
+    };
+
+    function speak(text) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+
+    function drawBoard() {
+      const svg = document.getElementById("overlaySvg");
+      let html = '<g opacity="0.82">';
+      for (let i = 0; i < 20; i++) {
+        const a1 = (i * 18 - 99) * Math.PI / 180;
+        const a2 = ((i + 1) * 18 - 99) * Math.PI / 180;
+        const num = SECTORS[i];
+        const rings = [
+          { r1: 155, r2: 170, mult: 2, label: "D" + num, fill: i % 2 ? "#10b981" : "#ef4444" },
+          { r1: 105, r2: 155, mult: 1, label: "" + num, fill: i % 2 ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.32)" },
+          { r1: 90,  r2: 105, mult: 3, label: "T" + num, fill: i % 2 ? "#10b981" : "#ef4444" },
+          { r1: 18,  r2: 90,  mult: 1, label: "" + num, fill: i % 2 ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.32)" }
+        ];
+        rings.forEach(function(rg) {
+          const x1 = 200 + rg.r1 * Math.cos(a1), y1 = 200 + rg.r1 * Math.sin(a1);
+          const x2 = 200 + rg.r2 * Math.cos(a1), y2 = 200 + rg.r2 * Math.sin(a1);
+          const x3 = 200 + rg.r2 * Math.cos(a2), y3 = 200 + rg.r2 * Math.sin(a2);
+          const x4 = 200 + rg.r1 * Math.cos(a2), y4 = 200 + rg.r1 * Math.sin(a2);
+          const d = `M ${x1} ${y1} L ${x2} ${y2} A ${rg.r2} ${rg.r2} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${rg.r1} ${rg.r1} 0 0 0 ${x1} ${y1} Z`;
+          html += `<path d="${d}" fill="${rg.fill}" stroke="rgba(255,255,255,0.3)" stroke-width="0.8" data-pts="${num * rg.mult}" data-lbl="${rg.label}" data-dbl="${rg.mult === 2 ? '1' : '0'}" />`;
+        });
+        const tx = 200 + 184 * Math.cos((a1 + a2) / 2), ty = 200 + 184 * Math.sin((a1 + a2) / 2);
+        html += `<text x="${tx}" y="${ty}" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle">${num}</text>`;
+      }
+      html += `<circle cx="200" cy="200" r="18" fill="#10b981" stroke="#fff" data-pts="25" data-lbl="25" data-dbl="0" />`;
+      html += `<circle cx="200" cy="200" r="8" fill="#ef4444" stroke="#fff" data-pts="50" data-lbl="Bull" data-dbl="1" /></g>`;
+      svg.innerHTML = html;
+
+      svg.onclick = function(e) {
+        const pts = e.target.getAttribute("data-pts");
+        if (pts !== null) {
+          registerDart(parseInt(pts, 10), e.target.getAttribute("data-lbl"), e.target.getAttribute("data-dbl") === "1");
+        }
+      };
+    }
+
+    function registerDart(pts, label, isDouble) {
+      const p = state.players[state.turnIdx];
+      if (activeDrill) {
+        if (activeDrill.type === "bobs27") {
+          const target = activeDrill.step === 21 ? 50 : activeDrill.step * 2;
+          activeDrill.score += (pts === target && isDouble) ? target : -target;
+          activeDrill.step++;
+          document.getElementById("checkoutText").textContent = `Bob's 27: ${activeDrill.score} | Next: ${activeDrill.step <= 20 ? "D" + activeDrill.step : "Bull"}`;
+        } else {
+          activeDrill.score += pts;
+          document.getElementById("checkoutText").textContent = `${activeDrill.type.toUpperCase()} Score: ${activeDrill.score}`;
+        }
+        speak(label);
+        return;
+      }
+
+      state.history.push(JSON.stringify(state));
+      state.visit.push({ pts: pts, label: label, isDouble: isDouble });
+      p.darts++;
+      const rem = p.score - pts;
+
+      if (rem === 0 && isDouble) {
+        const outTotal = p.startTurnScore;
+        p.score = 0;
+        p.points += pts;
+        if (outTotal > p.bestOut) p.bestOut = outTotal;
+        state.milestones.unshift({ text: `${p.name} Checkout: ${outTotal}`, tag: "OUT" });
+        speak(`Game shot! Checkout ${outTotal}`);
+        p.legs++;
+        if (state.formatType === "sets" && p.legs >= 3) {
+          p.sets++;
+          state.players.forEach(function(pl) { pl.legs = 0; });
+        }
+        const startScore = parseInt(state.mode, 10) || 501;
+        state.players.forEach(function(pl) {
+          pl.score = startScore;
+          pl.startTurnScore = startScore;
+        });
+        state.visit = [];
+        render();
+        return;
+      } else if (rem <= 1) {
+        speak("Bust");
+        p.score = p.startTurnScore;
+        endTurn(true);
+        return;
+      } else {
+        p.score = rem;
+        p.points += pts;
+        speak(label);
+      }
+
+      if (state.visit.length === 3) endTurn(false);
+      render();
+    }
+
+    function endTurn(busted) {
+      const p = state.players[state.turnIdx];
+      const vSum = busted ? 0 : state.visit.reduce(function(a, b) { return a + b.pts; }, 0);
+      if (!busted) {
+        if (vSum > p.high) p.high = vSum;
+        if (vSum === 180) {
+          p.t180++;
+          state.milestones.unshift({ text: `${p.name} hit 180!`, tag: "180" });
+          speak("One hundred and eighty!");
+        } else if (vSum >= 140) {
+          p.t140++;
+          state.milestones.unshift({ text: `${p.name} scored ${vSum}`, tag: "140+" });
+        } else if (vSum >= 100) {
+          p.t100++;
+          state.milestones.unshift({ text: `${p.name} scored ${vSum}`, tag: "100+" });
+        }
+      }
+      state.visit = [];
+      state.turnIdx = (state.turnIdx + 1) % state.players.length;
+      state.players[state.turnIdx].startTurnScore = state.players[state.turnIdx].score;
+      render();
+      if (state.players[state.turnIdx].isBot) {
+        setTimeout(runBotTurn, 700);
+      }
+    }
+
+    function runBotTurn() {
+      const bot = state.players[state.turnIdx];
+      if (!bot || !bot.isBot) return;
+      for (let i = 0; i < 3; i++) {
+        if (state.players[state.turnIdx] !== bot) break;
+        const target = Math.min(60, Math.max(1, Math.round((bot.botAvg / 3) + (Math.random() * 24 - 12))));
+        if (bot.score <= 40 && bot.score % 2 === 0 && Math.random() < (bot.botAvg / 220)) {
+          registerDart(bot.score, "D" + (bot.score / 2), true);
+          break;
+        } else {
+          registerDart(Math.min(target, bot.score - 2 > 0 ? bot.score - 2 : 0), "" + target, false);
+        }
+      }
+    }
+
+    function startDrill(type) {
+      activeDrill = { type: type, score: type === "bobs27" ? 27 : 0, step: 1 };
+      document.querySelector('[data-tab="play"]').click();
+      document.getElementById("checkoutBanner").style.display = "flex";
+      document.getElementById("checkoutText").textContent = `${type.toUpperCase()} — Target: D1`;
+      speak(`Starting ${type}`);
+    }
+
+    function render() {
+      document.getElementById("scoreboard").innerHTML = state.players.map(function(p, idx) {
+        const avg = p.darts ? ((p.points / p.darts) * 3).toFixed(1) : "0.0";
+        const setsStr = state.formatType === "sets" ? ` | Sets: ${p.sets}` : "";
+        return `
+          <div class="player-box ${idx === state.turnIdx ? 'active' : ''}">
+            <div style="font-size:0.8rem;font-weight:700;">${p.name}</div>
+            <div class="p-score">${p.score}</div>
+            <div class="p-meta">
+              <span>Legs: ${p.legs}${setsStr}</span>
+              <span>Avg: ${avg}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      ["d1", "d2", "d3"].forEach(function(id, i) {
+        const d = state.visit[i];
+        document.getElementById(id).textContent = d ? d.label : "-";
+      });
+      document.getElementById("visitTotal").textContent = state.visit.reduce(function(a, b) { return a + b.pts; }, 0);
+
+      const cur = state.players[state.turnIdx];
+      const banner = document.getElementById("checkoutBanner");
+      if (!activeDrill && cur.score <= 170) {
+        banner.style.display = "flex";
+        document.getElementById("checkoutText").textContent = CHECKOUTS[cur.score] || `${cur.score} Finish`;
+      } else if (!activeDrill) {
+        banner.style.display = "none";
+      }
+
+      const me = state.players[0];
+      document.getElementById("statAvg").textContent = me.darts ? ((me.points / me.darts) * 3).toFixed(1) : "0.0";
+      document.getElementById("statHigh").textContent = me.high;
+      document.getElementById("statTons").textContent = `${me.t100} / ${me.t140} / ${me.t180}`;
+      document.getElementById("statBestOut").textContent = me.bestOut || "-";
+      document.getElementById("milestoneLog").innerHTML = state.milestones.slice(0, 12).map(function(m) {
+        return `<div class="log-item"><span>${m.text}</span><strong style="color:var(--emerald);">${m.tag}</strong></div>`;
+      }).join("") || '<div style="color:var(--muted);font-size:0.8rem;">No 100+ visits or checkouts logged yet.</div>';
+    }
+
+    let camStream = null;
+    let prevFrame = null;
+    let lastHitTime = 0;
+
+    document.getElementById("camBtn").onclick = async function() {
+      const video = document.getElementById("camVideo");
+      const btn = document.getElementById("camBtn");
+      if (camStream) {
+        camStream.getTracks().forEach(function(t) { t.stop(); });
+        camStream = null;
+        btn.textContent = "📷 Start Camera";
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = camStream;
+        btn.textContent = "⏹ Stop Camera";
+      } catch (err) {
+        alert("Camera error: " + err.message);
+        return;
+      }
+
+      const canvas = document.getElementById("procCanvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      setInterval(function() {
+        if (!camStream || video.readyState < 2) return;
+        canvas.width = 160;
+        canvas.height = 160;
+        ctx.drawImage(video, 0, 0, 160, 160);
+        const frame = ctx.getImageData(0, 0, 160, 160).data;
+        if (prevFrame && Date.now() - lastHitTime > 1800) {
+          let changed = 0, sumX = 0, sumY = 0;
+          const thresh = parseInt(document.getElementById("sensSlider").value, 10);
+          for (let i = 0; i < frame.length; i += 4) {
+            const diff = Math.abs(frame[i] - prevFrame[i]) + Math.abs(frame[i + 1] - prevFrame[i + 1]);
+            if (diff > thresh * 2.5) {
+              const px = (i / 4) % 160;
+              const py = Math.floor((i / 4) / 160);
+              changed++;
+              sumX += px;
+              sumY += py;
+            }
+          }
+          if (changed > 45 && changed < 2200) {
+            lastHitTime = Date.now();
+            const cx = (sumX / changed) - 80;
+            const cy = (sumY / changed) - 80;
+            const dist = Math.hypot(cx, cy);
+            const angle = (Math.atan2(cy, cx) * 180 / Math.PI + 99 + 360) % 360;
+            const sec = SECTORS[Math.floor(angle / 18) % 20];
+            if (dist < 6) registerDart(50, "Bull", true);
+            else if (dist < 12) registerDart(25, "25", false);
+            else if (dist > 34 && dist < 42) registerDart(sec * 3, "T" + sec, false);
+            else if (dist > 62 && dist < 72) registerDart(sec * 2, "D" + sec, true);
+            else if (dist <= 72) registerDart(sec, "" + sec, false);
+          }
+        }
+        prevFrame = new Uint8ClampedArray(frame);
+      }, 250);
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.onclick = function() {
+        document.querySelectorAll(".tab-btn, .view").forEach(function(el) { el.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.getElementById("voiceToggle").onclick = function(e) {
+      voiceOn = !voiceOn;
+      e.target.textContent = voiceOn ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+    };
+
+    document.getElementById("missBtn").onclick = function() { registerDart(0, "Miss", false); };
+    document.getElementById("undoBtn").onclick = function() {
+      if (state.history.length) {
+        state = JSON.parse(state.history.pop());
+        render();
+      }
+    };
+    document.getElementById("calBtn").onclick = function() {
+      calibrating = !calibrating;
+      document.getElementById("boardStage").classList.toggle("calibrating", calibrating);
+    };
+    document.getElementById("zoomSlider").oninput = function(e) {
+      document.getElementById("zoomVal").textContent = e.target.value + "x";
+      document.getElementById("camVideo").style.transform = `scale(${e.target.value})`;
+    };
+    document.getElementById("sensSlider").oninput = function(e) {
+      document.getElementById("sensVal").textContent = e.target.value;
+    };
+
+    document.getElementById("drillBobs").onclick = function() { startDrill("bobs27"); };
+    document.getElementById("drillCatch").onclick = function() { startDrill("catch40"); };
+    document.getElementById("drillJdc").onclick = function() { startDrill("jdc"); };
+    document.getElementById("drill121").onclick = function() { startDrill("121"); };
+
+    document.getElementById("startMatchBtn").onclick = function() {
+      activeDrill = null;
+      state.mode = document.getElementById("modeSelect").value;
+      state.formatType = document.getElementById("formatType").value;
+      state.target = parseInt(document.getElementById("formatTarget").value, 10);
+      const opp = document.getElementById("opponentSelect").value;
+      const startScore = parseInt(state.mode, 10) || 501;
+      const mkP = function(name, isBot, avg) {
+        return { name: name, isBot: isBot, botAvg: avg || 50, score: startScore, startTurnScore: startScore, legs: 0, sets: 0, darts: 0, points: 0, high: 0, t100: 0, t140: 0, t180: 0, bestOut: 0 };
+      };
+      if (opp.indexOf("bot-") === 0) {
+        const avg = parseInt(opp.split("-")[1], 10);
+        state.players = [mkP("You", false), mkP(`DartBot (${avg})`, true, avg)];
+      } else {
+        const count = parseInt(opp, 10);
+        state.players = Array.from({ length: count }, function(_, i) { return mkP(`Player ${i + 1}`, false); });
+      }
+      state.turnIdx = 0;
+      state.visit = [];
+      state.milestones = [];
+      document.querySelector('[data-tab="play"]').click();
+      render();
+    };
+
+    document.getElementById("copySummaryBtn").onclick = function() {
+      const me = state.players[0];
+      const txt = `🎯 DartVision Pro Match Card\nAvg: ${document.getElementById("statAvg").textContent} | High: ${me.high} | 180s: ${me.t180} | Best Out: ${me.bestOut || "-"}`;
+      navigator.clipboard.writeText(txt);
+      alert("Match summary card copied to clipboard!");
+    };
+
+    function loadPresets() {
+      const presets = JSON.parse(localStorage.getItem("dv_presets") || '{"Default Tripod":{"zoom":"1","sens":"28"}}');
+      const sel = document.getElementById("presetSelect");
+      sel.innerHTML = Object.keys(presets).map(function(k) { return `<option value="${k}">${k}</option>`; }).join("");
+      sel.onchange = function() {
+        const p = presets[sel.value];
+        if (!p) return;
+        document.getElementById("zoomSlider").value = p.zoom;
+        document.getElementById("zoomSlider").dispatchEvent(new Event("input"));
+        document.getElementById("sensSlider").value = p.sens;
+        document.getElementById("sensSlider").dispatchEvent(new Event("input"));
+      };
+    }
+
+    document.getElementById("savePresetBtn").onclick = function() {
+      const name = prompt("Preset name (e.g., Wall Arm, Desk Stand):");
+      if (!name) return;
+      const presets = JSON.parse(localStorage.getItem("dv_presets") || '{"Default Tripod":{"zoom":"1","sens":"28"}}');
+      presets[name] = { zoom: document.getElementById("zoomSlider").value, sens: document.getElementById("sensSlider").value };
+      localStorage.setItem("dv_presets", JSON.stringify(presets));
+      loadPresets();
+    };
+
+    drawBoard();
+    loadPresets();
+    render();
+  </script>
+</body>
+</html>
