@@ -11,14 +11,8 @@
   <link id="pwa-manifest" rel="manifest" />
   <style>
     :root {
-      --bg: #090d16;
-      --panel: rgba(17, 24, 39, 0.86);
-      --border: rgba(255, 255, 255, 0.12);
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #090d16; --panel: rgba(17, 24, 39, 0.86); --border: rgba(255, 255, 255, 0.12);
+      --emerald: #10b981; --amber: #f59e0b; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -32,7 +26,7 @@
       padding: 12px 16px; background: rgba(9, 13, 22, 0.92);
       border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
     }
-    .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+    .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
     .nav-tabs { display: flex; gap: 6px; padding: 8px 12px; background: #0d1320; overflow-x: auto; }
     .tab-btn {
@@ -84,7 +78,7 @@
     }
     button.btn.primary { background: var(--emerald); color: #03150e; border: none; }
     button.btn.warn { background: rgba(239,68,68,0.2); border-color: var(--red); color: #fca5a5; }
-    select, input[type="range"], input[type="text"] {
+    select, input[type="range"] {
       width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
       padding: 9px; border-radius: 10px; margin-top: 4px; font-size: 0.9rem;
     }
@@ -113,16 +107,13 @@
       <span>🎯 Checkout Route</span>
       <span id="checkoutText">T20 • T20 • Bull</span>
     </div>
-
     <div class="scoreboard" id="scoreboard"></div>
-
     <div class="visit-pills">
       <div class="pill" id="d1">-</div>
       <div class="pill" id="d2">-</div>
       <div class="pill" id="d3">-</div>
       <div class="pill" style="background:rgba(16,185,129,0.18); color:var(--emerald);" id="visitTotal">0</div>
     </div>
-
     <div class="stage" id="boardStage">
       <video id="camVideo" autoplay playsinline muted></video>
       <canvas id="procCanvas" style="display:none;"></canvas>
@@ -132,14 +123,12 @@
       <div class="corner-handle" data-idx="2" style="left:85%;top:85%;"></div>
       <div class="corner-handle" data-idx="3" style="left:15%;top:85%;"></div>
     </div>
-
     <div class="controls-row">
       <button class="btn primary" id="camBtn">📷 Start Camera</button>
       <button class="btn" id="calBtn">📐 Calibrate Corners</button>
       <button class="btn" id="missBtn">Miss (0)</button>
       <button class="btn warn" id="undoBtn">Undo</button>
     </div>
-
     <div class="card" style="margin-top:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:0.85rem;">Camera Presets & Sensitivity</strong>
