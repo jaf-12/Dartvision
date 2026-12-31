@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DartVision Pro" />
+  <meta name="theme-color" content="#090d16" />
+  <title>DartVision Pro — Auto Scorer</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: rgba(17, 24, 39, 0.86);
+      --border: rgba(255, 255, 255, 0.12);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+      overflow-x: hidden; user-select: none;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; background: rgba(9, 13, 22, 0.92);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .nav-tabs { display: flex; gap: 6px; padding: 8px 12px; background: #0d1320; overflow-x: auto; }
+    .tab-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
+    .view { display: none; padding: 12px; max-width: 680px; margin: 0 auto; }
+    .view.active { display: block; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px; backdrop-filter: blur(12px);
+    }
+    /* Camera & Board Stage */
+    .stage {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #03060c;
+      border-radius: 16px; overflow: hidden; border: 1px solid var(--border); touch-action: none;
+    }
+    video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #overlaySvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; }
+    .corner-handle {
+      position: absolute; width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(245, 158, 11, 0.9); border: 2px solid #fff;
+      transform: translate(-50%, -50%); z-index: 10; display: none; cursor: grab;
+    }
+    .calibrating .corner-handle { display: block; }
+    .checkout-banner {
+      background: linear-gradient(90deg, rgba(16,185,129,0.2), rgba(245,158,11,0.2));
+      border: 1px solid var(--emerald); border-radius: 12px; padding: 8px 12px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; font-size: 0.9rem;
+    }
+    .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .player-box {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; position: relative;
+    }
+    .player-box.active { border-color: var(--emerald); background: rgba(16,185,129,0.1); }
+    .p-score { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .p-meta { font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
+    .visit-pills { display: flex; gap: 6px; margin: 8px 0; }
+    .pill {
+      flex: 1; text-align: center; padding: 8px; border-radius: 10px;
+      background: rgba(255,255,255,0.06); font-weight: 700; font-size: 0.9rem;
+    }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button.btn {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; flex: 1;
+    }
+    button.btn.primary { background: var(--emerald); color: #03150e; border: none; }
+    button.btn.warn { background: rgba(239,68,68,0.2); border-color: var(--red); color: #fca5a5; }
+    select, input[type="range"], input[type="text"] {
+      width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      padding: 9px; border-radius: 10px; margin-top: 4px; font-size: 0.9rem;
+    }
+    label { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 10px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-tile { background: rgba(255,255,255,0.04); padding: 10px; border-radius: 12px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--emerald); }
+    .log-item { font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> DartVision Pro</div>
+    <button class="btn" style="flex:0; padding:6px 10px;" id="voiceToggle">🔊 Voice: ON</button>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="play">Play & Cam</button>
+    <button class="tab-btn" data-tab="setup">Match & Bots</button>
+    <button class="tab-btn" data-tab="practice">Practice Drills</button>
+    <button class="tab-btn" data-tab="stats">Stats & Export</button>
+  </nav>
+
+  <!-- PLAY VIEW -->
+  <section id="tab-play" class="view active">
+    <div id="checkoutBanner" class="checkout-banner" style="display:none;">
+      <span>🎯 Checkout Route</span>
+      <span id="checkoutText">T20 • T20 • Bull</span>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="visit-pills">
+      <div class="pill" id="d1">-</div>
+      <div class="pill" id="d2">-</div>
+      <div class="pill" id="d3">-</div>
+      <div class="pill" style="background:rgba(16,185,129,0.18); color:var(--emerald);" id="visitTotal">0</div>
+    </div>
+
+    <div class="stage" id="boardStage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="procCanvas" style="display:none;"></canvas>
+      <svg id="overlaySvg" viewBox="0 0 400 400"></svg>
+      <div class="corner-handle" data-idx="0" style="left:15%;top:15%;"></div>
+      <div class="corner-handle" data-idx="1" style="left:85%;top:15%;"></div>
+      <div class="corner-handle" data-idx="2" style="left:85%;top:85%;"></div>
+      <div class="corner-handle" data-idx="3" style="left:15%;top:85%;"></div>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn primary" id="camBtn">📷 Start Camera</button>
+      <button class="btn" id="calBtn">📐 Calibrate Corners</button>
+      <button class="btn" id="missBtn">Miss (0)</button>
+      <button class="btn warn" id="undoBtn">Undo</button>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:0.85rem;">Camera Presets & Sensitivity</strong>
+        <button class="btn" style="flex:0; padding:4px 10px; font-size:0.75rem;" id="savePresetBtn">+ Save Preset</button>
+      </div>
+      <select id="presetSelect"></select>
+      <label>Motion Detection Sensitivity: <span id="sensVal">28</span></label>
+      <input type="range" id="sensSlider" min="10" max="70" value="28" />
+      <label>Digital Zoom: <span id="zoomVal">1.0x</span></label>
+      <input type="range" id="zoomSlider" min="1" max="2.5" step="0.1" value="1" />
+    </div>
+  </section>
+
+  <!-- SETUP VIEW -->
+  <section id="tab-setup" class="view">
+    <div class="card">
+      <strong>Game Mode & Format</strong>
+      <label>Mode</label>
+      <select id="modeSelect">
+        <option value="501">501 (Double Out)</option>
+        <option value="301">301 (Double Out)</option>
+        <option value="701">701 (Double Out)</option>
+        <option value="cricket">Cricket</option>
+        <option value="clock">Around the Clock</option>
+        <option value="killer">Killer</option>
+      </select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label>Format Type</label>
+          <select id="formatType">
+            <option value="legs">First to Legs</option>
+            <option value="sets">First to Sets (3 Legs/Set)</option>
+          </select>
+        </div>
+        <div>
+          <label>Target Legs / Sets</label>
+          <select id="formatTarget">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+      </div>
+      <label>Opponent</label>
+      <select id="opponentSelect">
+        <option value="bot-35">DartBot Lvl 1 (~35 Avg)</option>
+        <option value="bot-50" selected>DartBot Lvl 2 (~50 Avg)</option>
+        <option value="bot-65">DartBot Lvl 3 (~65 Avg)</option>
+        <option value="bot-80">DartBot Lvl 4 (~80 Avg)</option>
+        <option value="bot-98">DartBot Pro (~98 Avg)</option>
+        <option value="2p">2 Players (Local)</option>
+        <option value="3p">3 Players (Local)</option>
+        <option value="4p">4 Players (Local)</option>
+      </select>
+      <button class="btn primary" style="width:100%; margin-top:14px;" id="startMatchBtn">Start New Match</button>
+    </div>
+  </section>
+
+  <!-- PRACTICE VIEW -->
+  <section id="tab-practice" class="view">
