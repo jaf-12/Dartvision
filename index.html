@@ -1,52 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DartVision Pro" />
-  <meta name="theme-color" content="#090d16" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#090d16">
   <title>DartVision Pro</title>
   <style>
-    :root {
-      --bg: #090d16; --panel: #111827; --border: rgba(255,255,255,0.14);
-      --emerald: #10b981; --amber: #f59e0b; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); user-select: none; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #060911; border-bottom: 1px solid var(--border); }
-    .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); }
-    .nav-tabs { display: flex; gap: 6px; padding: 8px 12px; background: #0d1320; overflow-x: auto; }
-    .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
-    .tab-btn.active { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
-    .view { display: none; padding: 12px; max-width: 640px; margin: 0 auto; }
-    .view.active { display: block; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .stage { position: relative; width: 100%; aspect-ratio: 1/1; background: #03060c; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-    video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    #overlaySvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; }
-    .corner-handle { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; transform: translate(-50%,-50%); z-index: 10; display: none; }
-    .calibrating .corner-handle { display: block; }
-    .checkout-banner { background: rgba(16,185,129,0.18); border: 1px solid var(--emerald); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; }
-    .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .player-box { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-    .player-box.active { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
-    .p-score { font-size: 2rem; font-weight: 800; }
-    .p-meta { font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
-    .visit-pills { display: flex; gap: 6px; margin: 8px 0; }
-    .pill { flex: 1; text-align: center; padding: 8px; border-radius: 10px; background: rgba(255,255,255,0.06); font-weight: 700; }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    button.btn { background: #1e293b; color: var(--text); border: 1px solid var(--border); padding: 11px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; flex: 1; }
-    button.btn.primary { background: var(--emerald); color: #03150e; border: none; }
-    button.btn.warn { background: rgba(239,68,68,0.2); border-color: var(--red); color: #fca5a5; }
-    select, input[type="range"] { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 9px; border-radius: 10px; margin-top: 4px; }
-    label { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 10px; }
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stat-tile { background: rgba(255,255,255,0.04); padding: 10px; border-radius: 12px; }
-    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--emerald); }
-    .log-item { font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+    :root { --bg:#090d16; --panel:#111827; --border:rgba(255,255,255,0.14); --emerald:#10b981; --amber:#f59e0b; --red:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); user-select:none; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#060911; border-bottom:1px solid var(--border); }
+    .brand { font-weight:800; font-size:1.1rem; display:flex; align-items:center; gap:8px; }
+    .dot { width:10px; height:10px; border-radius:50%; background:var(--emerald); }
+    .nav-tabs { display:flex; gap:6px; padding:8px 12px; background:#0d1320; overflow-x:auto; }
+    .tab-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:8px 14px; border-radius:999px; font-size:0.82rem; font-weight:600; white-space:nowrap; }
+    .tab-btn.active { background:var(--emerald); color:#04130d; border-color:var(--emerald); }
+    .view { display:none; padding:12px; max-width:640px; margin:0 auto; }
+    .view.active { display:block; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:12px; }
+    .stage { position:relative; width:100%; aspect-ratio:1/1; background:#03060c; border-radius:16px; overflow:hidden; border:1px solid var(--border); }
+    video, canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    #overlaySvg { position:absolute; inset:0; width:100%; height:100%; z-index:4; }
+    .corner-handle { position:absolute; width:26px; height:26px; border-radius:50%; background:var(--amber); border:2px solid #fff; transform:translate(-50%,-50%); z-index:10; display:none; }
+    .calibrating .corner-handle { display:block; }
+    .checkout-banner { background:rgba(16,185,129,0.18); border:1px solid var(--emerald); border-radius:12px; padding:8px 12px; margin-bottom:10px; display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem; }
+    .scoreboard { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; margin-bottom:10px; }
+    .player-box { background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:12px; padding:10px; }
+    .player-box.active { border-color:var(--emerald); background:rgba(16,185,129,0.12); }
+    .p-score { font-size:2rem; font-weight:800; }
+    .p-meta { font-size:0.75rem; color:var(--muted); display:flex; justify-content:space-between; margin-top:4px; }
+    .visit-pills { display:flex; gap:6px; margin:8px 0; }
+    .pill { flex:1; text-align:center; padding:8px; border-radius:10px; background:rgba(255,255,255,0.06); font-weight:700; }
+    .controls-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    button.btn { background:#1e293b; color:var(--text); border:1px solid var(--border); padding:11px 14px; border-radius:10px; font-weight:600; font-size:0.85rem; flex:1; }
+    button.btn.primary { background:var(--emerald); color:#03150e; border:none; }
+    button.btn.warn { background:rgba(239,68,68,0.2); border-color:var(--red); color:#fca5a5; }
+    select, input[type="range"] { width:100%; background:#0f172a; color:var(--text); border:1px solid var(--border); padding:9px; border-radius:10px; margin-top:4px; }
+    label { font-size:0.78rem; color:var(--muted); display:block; margin-top:10px; }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .stat-tile { background:rgba(255,255,255,0.04); padding:10px; border-radius:12px; }
+    .stat-val { font-size:1.35rem; font-weight:800; color:var(--emerald); }
+    .log-item { font-size:0.82rem; padding:6px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
   </style>
 </head>
 <body>
@@ -96,9 +91,9 @@
       </div>
       <select id="presetSelect"></select>
       <label>Sensitivity: <span id="sensVal">28</span></label>
-      <input type="range" id="sensSlider" min="10" max="70" value="28" />
+      <input type="range" id="sensSlider" min="10" max="70" value="28">
       <label>Digital Zoom: <span id="zoomVal">1.0x</span></label>
-      <input type="range" id="zoomSlider" min="1" max="2.5" step="0.1" value="1" />
+      <input type="range" id="zoomSlider" min="1" max="2.5" step="0.1" value="1">
     </div>
   </div>
 
@@ -164,3 +159,12 @@
       <button class="btn primary" style="width:100%;margin-top:12px;" id="copySummaryBtn">📋 Copy Match Card</button>
     </div>
     <div class="card">
+      <strong>High Scores &amp; Out Shots</strong>
+      <div id="milestoneLog" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    var SECTORS = new Array(20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5);
+    var CHECKOUTS = {
+      170:"T20 • T20 • Bull", 167:"T20 • T19 • Bull", 164:"T20 • T18 • Bull", 161:"T20 • T17 • Bull",
